@@ -1,0 +1,29 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[[source]]
+url = "https://download.pytorch.org/whl/cu118"
+verify_ssl = true
+name = "pytorch-cu118"
+
+[packages]
+numpy = "*"
+rdkit = "*"
+pandas = "*"
+tqdm = "*"
+smilespe = "*"
+pyyaml = "*"
+japanize-matplotlib = "*"
+scikit-learn = "*"
+seaborn = "*"
+polars = "*"
+torch = {version = "*", index = "pytorch-cu118"}
+pytest = "*"
+
+[dev-packages]
+ipykernel = "*"
+
+[requires]
+python_version = "3.12"

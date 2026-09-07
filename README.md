@@ -24,9 +24,11 @@ pipenv run python ir_raman_freq/train.py --device cuda:0
 
 ## 1. Prepare the Training Data
 
-Create training, validation, and test tensors in `data_diretory/processed/` from
-the included `data_diretory/size1_all.pickle` through
-`data_diretory/size9_all.pickle` files.
+The source pickle files are not included in this repository. For dataset access,
+provenance, and usage information, refer to the accompanying
+[Nature Computational Materials article](https://www.nature.com/articles/s41524-026-02246-z).
+Place `size1_all.pickle` through `size9_all.pickle` in `data_diretory/`, then
+create the training, validation, and test tensors in `data_diretory/processed/`.
 
 ```bash
 pipenv run python scripts/prepare_data.py
@@ -38,8 +40,8 @@ To create a small dataset for a quick test, run:
 pipenv run python scripts/prepare_data.py --max-samples 1000
 ```
 
-If you change the input or output location, relative paths are still resolved
-from the repository root.
+If the pickle files are stored elsewhere, use `--input-dir`. Relative input and
+output paths are resolved from the repository root.
 
 ```bash
 pipenv run python scripts/prepare_data.py --input-dir GDB_pickle_all --output-dir data_diretory/my_dataset

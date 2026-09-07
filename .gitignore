@@ -12,3 +12,17 @@ __pycache__/
 
 # Jupyter notebook checkpoints
 .ipynb_checkpoints/
+
+# Local environments and operating-system metadata
+.venv/
+.DS_Store
+
+# Downloaded source datasets and generated training artifacts
+data_diretory/size*_all.pickle
+GDB_pickle_all/
+GDB_pickle_all.zip
+data_diretory/processed/
+
+# Generated model and analysis outputs
+results/
+outputs/
