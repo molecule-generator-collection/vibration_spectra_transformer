@@ -1,7 +1,7 @@
 # Frequency + IR + Raman model
 
-振動数、IR強度、Raman強度を積み重ねて入力する3成分版です。リポジトリルートから
-次のように実行します。
+This three-component variant stacks frequencies, IR intensities, and Raman
+intensities as input. Run the following commands from the repository root.
 
 ```bash
 pipenv run python ir_raman_freq/train.py --epochs 100 --batch-size 64
@@ -9,24 +9,28 @@ pipenv run python ir_raman_freq/evaluate.py --split test
 pipenv run python ir_raman_freq/predict.py --input spectra.csv --top-k 5
 ```
 
-評価結果は `results/ir_raman_transformer/evaluation_<split>.json` に自動保存されます。
+Evaluation results are automatically saved to
+`results/ir_raman_transformer/evaluation_<split>.json`.
 
-学習結果は既定で `results/ir_raman_transformer/` に保存されます。推論CSVには
-`freq`、`IR`、`Raman` の3列が必要です。
+Training results are saved to `results/ir_raman_transformer/` by default. The
+inference CSV must contain the three columns `freq`, `IR`, and `Raman`.
 
-学習時の既定値はinitial learning rateが `1e-4`、Dropoutが `0.0` です。変更する場合は
-`--initial-learning-rate` と `--dropout` を指定します。
+The default initial learning rate is `1e-4`, and the default dropout rate is
+`0.0`. To change them, specify `--initial-learning-rate` and `--dropout`.
 
-共通の学習・評価・推論ロジックは `scripts/` にあり、このディレクトリの各ファイルは
-3成分版の入力と保存先を固定するエントリーポイントです。
+Shared training, evaluation, and inference logic is located in `scripts/`. The
+files in this directory are entry points that fix the inputs and output paths
+for the three-component variant.
 
-## MMP1%で重原子数外挿を評価する
+## Evaluate Heavy-Atom-Count Extrapolation on MMP1%
 
-`prepare_mmp_evaluation.py` は `MMP1%.zip` を直接読み、重原子数ごとの評価テンソルと
-`analysis_manifest.csv` を作成します。チェックポイントを渡すと、入力スペクトル長、
-SMILES長、語彙サイズをチェックポイントから取得します。
+`prepare_mmp_evaluation.py` reads `MMP1%.zip` directly and creates evaluation
+tensors for each heavy-atom count along with `analysis_manifest.csv`. When a
+checkpoint is provided, the input spectrum length, SMILES length, and vocabulary
+size are read from that checkpoint.
 
-まず size 10 の100件だけで、データと実行環境を確認します。
+First, verify the data and execution environment using only 100 samples of size
+10.
 
 ```bash
 pipenv run python ir_raman_freq/prepare_mmp_evaluation.py \
@@ -46,9 +50,10 @@ pipenv run python ir_raman_freq/evaluation.py \
   --save-predictions
 ```
 
-全データを評価する場合は次のように実行します。`truncate` はチェックポイントの入力長を
-超えたスペクトルを先頭から入力長までに切り詰めます。manifestと評価結果には、切り詰めの
-有無と割合が記録されます。
+To evaluate the complete dataset, run the following commands. The `truncate`
+policy trims spectra that exceed the checkpoint's input length, retaining values
+from the beginning up to that length. The manifest and evaluation results record
+whether truncation occurred and the fraction truncated.
 
 ```bash
 pipenv run python ir_raman_freq/prepare_mmp_evaluation.py \
@@ -71,8 +76,9 @@ pipenv run python ir_raman_freq/evaluation.py \
   --save-predictions
 ```
 
-完全なスペクトルがモデル入力長以下の分子だけで厳密比較する場合は、別の出力先を指定して
-`--overflow-policy reject` で準備します。
+For a strict comparison limited to molecules whose complete spectra fit within
+the model input length, specify a separate output directory and prepare the data
+with `--overflow-policy reject`.
 
 ```bash
 pipenv run python ir_raman_freq/prepare_mmp_evaluation.py \
@@ -84,23 +90,25 @@ pipenv run python ir_raman_freq/prepare_mmp_evaluation.py \
   --overflow-policy reject
 ```
 
-評価はsizeディレクトリを1個ずつロードするため、全評価データを同時にメモリへ載せません。
-結果は以下に保存されます。
+Evaluation loads one size directory at a time, so the complete evaluation
+dataset is never held in memory at once. Results are saved as follows.
 
-- `evaluation.json`: 全体および重原子数別の全指標
-- `evaluation_by_heavy_size.csv`: 重原子数別の比較表
-- `evaluation_molecules.csv`: 全sizeを結合した分子別解析用データ
-- `predictions/sizeN.csv`: 分子ごとの候補と指標（`--save-predictions`指定時）
+- `evaluation.json`: All overall and per-heavy-atom-count metrics
+- `evaluation_by_heavy_size.csv`: Comparison table by heavy-atom count
+- `evaluation_molecules.csv`: Per-molecule analysis data combining all sizes
+- `predictions/sizeN.csv`: Candidates and metrics for each molecule, when
+  `--save-predictions` is specified
 
-指標はcanonical SMILESのTop-1/3/5完全一致率、Valid SMILES率、Morgan fingerprintの
-Top-1 Tanimoto類似度、分子式一致率、ValidなTop-1予測における重原子数の平均絶対誤差、
-スペクトル切り詰め率です。
-GPUメモリが不足する場合は `--batch-size` を小さくしてください。
+The metrics are the exact-match rates for canonical SMILES at Top-1/3/5, valid-
+SMILES rate, Top-1 Tanimoto similarity of Morgan fingerprints, molecular-formula
+match rate, mean absolute error in heavy-atom count among valid Top-1
+predictions, and spectrum-truncation rate. If GPU memory is insufficient, reduce
+`--batch-size`.
 
-### 官能基が予測できているかを解析する
+### Analyze Functional-Group Recovery
 
-`--save-predictions` で作成した `evaluation_molecules.csv` は、既存の
-`analyze_molecular_performance.py`へ直接渡せます。
+The `evaluation_molecules.csv` created with `--save-predictions` can be passed
+directly to the existing `analyze_molecular_performance.py` script.
 
 ```bash
 pipenv run python scripts/analyze_molecular_performance.py \
@@ -110,16 +118,24 @@ pipenv run python scripts/analyze_molecular_performance.py \
   --min-group-size 20
 ```
 
-通常の完全一致率に対する官能基の影響に加えて、以下を出力します。
+In addition to the effects of functional groups on ordinary exact-match rates,
+the analysis outputs the following files.
 
-- `functional_group_recovery.csv`: 官能基別のTop-1 precision/recall/F1とTop-3/5 recall
-- `functional_group_recovery_by_heavy_size.csv`: 上記指標の重原子数別集計
-- `functional_group_recovery.png`: 官能基別Top-1/3/5 recallの比較図
-- `molecule_analysis.csv`: 正解分子と予測分子の官能基フラグ・個数を追加した全分子表
+- `functional_group_recovery.csv`: Top-1 precision, recall, and F1, plus Top-3/5
+  recall, for each functional group
+- `functional_group_recovery_by_heavy_size.csv`: The metrics above aggregated by
+  heavy-atom count
+- `functional_group_recovery.png`: Comparison of Top-1/3/5 recall by functional
+  group
+- `molecule_analysis.csv`: A table of all molecules with functional-group flags
+  and counts added for the ground-truth and predicted molecules
 
-ここでTop-3/5 recallは、「正解分子にその官能基がある場合に、上位3/5候補の少なくとも
-1つにも同じ官能基が含まれる割合」です。全構造の完全一致率が低くても、例えばcarbonylや
-nitrileなどの局所構造をスペクトルから回収できるかを評価できます。
-各recall/precisionには95% Wilson信頼区間と対象分子数も出力されます。出現数の少ない
-官能基や、陰性例が大部分を占める `presence_accuracy` だけでは結論を出さず、precision、
-recall、信頼区間を合わせて確認してください。
+Here, Top-3/5 recall is the fraction of ground-truth molecules containing a
+functional group for which at least one of the top three or five candidates also
+contains that group. This makes it possible to evaluate whether local structures
+such as carbonyls or nitriles can be recovered from spectra even when the exact-
+match rate for the complete structure is low. Each recall and precision value is
+reported with a 95% Wilson confidence interval and the number of relevant
+molecules. For rare functional groups, do not draw conclusions from
+`presence_accuracy` alone, because negative examples may dominate; consider
+precision, recall, and their confidence intervals together.

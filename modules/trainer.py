@@ -89,10 +89,10 @@ class FunctionalTrainer:
         device,
     ):
         if not os.path.exists(Path(params["script_save_dirctory"]) / Path(params["train_script_path"]).name) or params["script_over_write"]:
-            shutil.copy(params["train_script_path"], Path(params["script_save_dirctory"]) / Path(params["train_script_path"]).name) # copy2はメタデータをコピーしない
+            shutil.copy(params["train_script_path"], Path(params["script_save_dirctory"]) / Path(params["train_script_path"]).name)  # copy2 does not copy metadata
             def ignore_pycache(dir, contents):
                 return ['__pycache__']
-            shutil.copytree(params["module_directory_path"], Path(params["script_save_dirctory"])/ Path(params["module_directory_path"]).name, ignore=ignore_pycache, dirs_exist_ok=True) # すでに存在する場合はsourcveで上書き
+            shutil.copytree(params["module_directory_path"], Path(params["script_save_dirctory"])/ Path(params["module_directory_path"]).name, ignore=ignore_pycache, dirs_exist_ok=True)  # Overwrite from source if it already exists
         
         model = model.to(device)
         train_loss_list = (
@@ -136,7 +136,7 @@ class FunctionalTrainer:
         small_num_eval_list = []
         num_eval_list = []
         for epoch in tqdm(range(1, params["num_epochs"] + 1)):
-            # 初期化
+            # Initialize accumulators
             small_train_loss = 0
             small_train_reconstruction_loss = 0
             small_train_kl_loss = 0
@@ -235,7 +235,7 @@ class FunctionalTrainer:
                     fig3 = plt.figure(figsize=(20, 10))
                     ax1 = fig1.add_subplot(
                         111,
-                        xlabel="eval回数",
+                        xlabel="number of evaluations",
                         ylabel="loss",
                         title=f"{params['title']}_loss",
                     )
@@ -250,7 +250,7 @@ class FunctionalTrainer:
                         label="small_valid_loss",
                     )
                     ax1.plot(
-                        num_eval_list,  # stepは1epochあたりのeval回数
+                        num_eval_list,  # Number of evaluations per epoch
                         train_loss_list,
                         label="train_loss",
                     )
@@ -261,7 +261,7 @@ class FunctionalTrainer:
                     )
                     ax2 = fig2.add_subplot(
                         111,
-                        xlabel="eval回数",
+                        xlabel="number of evaluations",
                         ylabel="accuracy rate",
                         title=f"{params['title']}_small_accuracy_rate",
                     )
@@ -287,7 +287,7 @@ class FunctionalTrainer:
 
                     ax3 = fig3.add_subplot(
                         111,
-                        xlabel="eval回数",
+                        xlabel="number of evaluations",
                         ylabel="accuracy rate",
                         title=f"{params['title']}_big_accuracy_rate",
                     )
@@ -356,7 +356,7 @@ class FunctionalTrainer:
             big_valid_acc: torch.Tensor = torch.zeros(params["num_label"]).to(device)
             for val_step, batch in enumerate(tqdm(data_loader_valid)):
                 model, valid_loss, valid_acc_tensor = (
-                    self.batch_validation(  # kl_lossはbigでは使わない
+                    self.batch_validation(  # kl_loss is not used for the full validation set
                         model, params, batch, epoch, device
                     )
                 )
@@ -384,7 +384,7 @@ class FunctionalTrainer:
             fig2 = plt.figure(figsize=(20, 10))
             fig3 = plt.figure(figsize=(20, 10))
             ax1 = fig1.add_subplot(
-                111, xlabel="eval回数", ylabel="loss", title=f"{params['title']}_loss"
+                111, xlabel="number of evaluations", ylabel="loss", title=f"{params['title']}_loss"
             )
             ax1.plot(
                 small_num_eval_list,
@@ -408,7 +408,7 @@ class FunctionalTrainer:
             )
             ax2 = fig2.add_subplot(
                 111,
-                xlabel="eval回数",
+                xlabel="number of evaluations",
                 ylabel="accuracy rate",
                 title=f"{params['title']}_small_accuracy_rate",
             )
@@ -432,7 +432,7 @@ class FunctionalTrainer:
 
             ax3 = fig3.add_subplot(
                 111,
-                xlabel="eval回数",
+                xlabel="number of evaluations",
                 ylabel="accuracy rate",
                 title=f"{params['title']}_big_accuracy_rate",
             )
@@ -483,7 +483,7 @@ class SmilesTrainer(FunctionalTrainer):
         batch_size = smiles_ids.shape[0]
 
         """
-        lossの計算
+        Calculate the loss.
         """
         predict_logits = model(freq, ir, raman, spectrum_attention != spectrum_attention[0, 0], smiles_ids.to(torch.float32), smiles_masks != smiles_masks[0, 0])
         predict_logits = predict_logits.permute(0, 2, 1)
@@ -521,7 +521,7 @@ class SmilesTrainer(FunctionalTrainer):
             # [batch_size, smiles_max_length] smiles_max_length=32
             batch_size = smiles_ids.shape[0]
             """
-            lossの計算
+            Calculate the loss.
             """
             predict_logits = model(freq, ir, raman, spectrum_attention != spectrum_attention[0, 0], smiles_ids.to(torch.float32), smiles_masks != smiles_masks[0, 0])
             predict_logits = predict_logits.permute(0, 2, 1)
@@ -529,7 +529,7 @@ class SmilesTrainer(FunctionalTrainer):
             if torch.isnan(loss):
                 raise ValueError("loss is nan")
             """
-            reconstruction rateの計算
+            Calculate the reconstruction rate.
             """
 
             generated_smiles_ids, generated_logits = model.generate(freq, ir, raman, spectrum_attention != spectrum_attention[0, 0], smiles_masks != smiles_masks[0, 0], params["bos_indice"]) # greedy (non teacher forcing)
@@ -545,7 +545,7 @@ class SmilesTrainer(FunctionalTrainer):
 
     def for_analysys(self, model,  params, data_loader, device):
         """
-        あとで
+        TODO: Document this analysis helper.
 
         Return:
             model
@@ -924,7 +924,7 @@ class SmilesTrainer(FunctionalTrainer):
                 count_F = smiles.lower().count("f")
                 return count_c + count_N + count_O + count_F
             
-            temp_conf_num_list = [] #一つの分子に対するtopN個のconfのリスト
+            temp_conf_num_list = []  # Conformer counts for the top-N candidates of one molecule
             for p in predicts:
                 conf_num = get_conf_num(p)
                 temp_conf_num_list.append(conf_num)
@@ -991,7 +991,7 @@ class SmilesTrainer(FunctionalTrainer):
                 # print()
                 logits_topN =  model.decoder(z_expand, decoder_embed_topN, spectrum_attention_mask_expand, smiles_attention_mask_expand)[:, i-1, :]
                 if i == 1:
-                    #logits_topNは完全に一緒なので最初だけ Next_decoder_inputs_listを普通にtop3で更新
+                    # The initial top-N logits are identical, so update the decoder inputs with the ordinary top K only once.
                     Next_decoder_inputs_list = []
                     topk_values, topk_indices = logits_topN[0].topk(K)
                     Next_decoder_inputs_list = []
@@ -1048,7 +1048,7 @@ class SmilesTrainer(FunctionalTrainer):
 
     def eval_with_dataloader(self, model, params, data_loader, device):
         """
-        あとで
+        TODO: Document this evaluation helper.
 
         Return:
             model
@@ -1075,7 +1075,7 @@ class SmilesTrainer(FunctionalTrainer):
 
     def predicts_predictlogits_labels_return(self, model, data_loader, device):
         """
-        あとで
+        TODO: Document this prediction helper.
 
         Return:
             model

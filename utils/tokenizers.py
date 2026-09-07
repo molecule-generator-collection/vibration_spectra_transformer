@@ -68,7 +68,7 @@ class SPETokenizerWrapper:
         self.INDICES_VOCABS = dict((i, c) for i, c in enumerate(vocab_list))
 
         """
-        便利変数
+        Convenience attributes.
         """
         # length of vocab_list
         self.vocab_size = len(vocab_list)
@@ -91,8 +91,8 @@ class SPETokenizerWrapper:
         attention_mask_list = deque()
         tokenized_smiles_list = self.tokenize(smiles_list)
         for smile in tokenized_smiles_list:
-            encoded_smile = torch.tensor([0] * (SPE_MAX_TOKENIZED_LENGTH))  # 0はpadding
-            attention_mask = torch.tensor([0] * (SPE_MAX_TOKENIZED_LENGTH))  # 0はpadding
+            encoded_smile = torch.tensor([0] * (SPE_MAX_TOKENIZED_LENGTH))  # 0 is padding
+            attention_mask = torch.tensor([0] * (SPE_MAX_TOKENIZED_LENGTH))  # 0 is padding
             encoded_smile[0] = self.VOCABS_INDICES["[BOS]"]
             attention_mask[0] = 1
             for i, t in enumerate(smile):

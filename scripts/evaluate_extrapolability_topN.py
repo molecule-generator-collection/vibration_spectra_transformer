@@ -61,7 +61,7 @@ def main(BATCH_SIZE, MODEL_NUMBER, N, atom_size, device):
     print("time")
     print(end - start)
 
-    # 保存
+    # Save results
     with open(f"{BASE_DIRECTORY}/{MODEL_DIRECTORY}/{SAVE_DIRECTORY_NAME}/evaluation_atomsize{atom_size}_result_filterLikeGDB_result_withAverageCONFnum.txt_{BATCH_SIZE}_top{N}_update", "w") as f:
         f.write("topN_acc\n")
         f.write(str(topN_acc))

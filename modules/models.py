@@ -43,7 +43,7 @@ class SmilesPredictor(nn.Module):
             if i == self.smiles_max_length - 1:
                 a = decoder_inputs.detach().clone()
                 decoder_embed_last = self.smiles_emb(a)
-                # [batch_size, smiles_max_length, embed_dimmention] #今はemed_dimentionはhidden_dimentionと同じ
+                # [batch_size, smiles_max_length, embed_dimmention]; embed_dimention currently equals hidden_dimention
             logits = self.decoder(z, decoder_embed, spectrum_attention_mask, smiles_attention_masks)
             # [batch_size, smiles_max_length, smiles_vocab_size]
             if i == self.smiles_max_length - 1:
@@ -61,7 +61,7 @@ class SmilesPredictor(nn.Module):
 
 class Decoder(nn.Module):
     """
-    Smilespredictorのdecoder
+    Decoder for SmilesPredictor.
     """
     def __init__(self, params):
         super().__init__()
@@ -98,8 +98,8 @@ class Decoder(nn.Module):
 
     def forward(self, z, smiles_embed, composition_attention_mask, smiles_attention_masks):
         """
-        学習用。teacher forcing
-        z: latent [batch_size, smiles_max_length, decoder_hidden_dimention] smilesじゃなくても良い。
+        Used for training with teacher forcing.
+        z: latent [batch_size, smiles_max_length, decoder_hidden_dimention]; it does not have to represent SMILES.
         smiles_embed: not embed target [batch_size, smiles_max_length]
         """
         # [batch_size, smiles_max_length, decoder_hidden_dimention]
@@ -148,9 +148,9 @@ class ThreeDimEncoder(nn.Module):
 
     def forward(self, freq, ir, raman, attention_mask):
         """
-        finetuning用
+        Used for fine-tuning.
         freq, ir, raman, attention_mask: [batch_size, max_length]
-        attention_maskは1, 0
+        attention_mask contains 1s and 0s.
         """
         attention_mask = attention_mask.to(torch.bool)
 

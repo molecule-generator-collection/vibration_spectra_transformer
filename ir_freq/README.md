@@ -1,7 +1,8 @@
 # Frequency + IR model
 
-IR強度と振動数のみを入力する2成分版です。学習結果は既定で
-`results/ir_freq_transformer/` に保存され、3成分版やRaman版を上書きしません。
+This two-component variant uses only IR intensities and frequencies as input.
+Training results are saved to `results/ir_freq_transformer/` by default, so they
+do not overwrite results from the three-component or Raman variant.
 
 ```bash
 pipenv run python ir_freq/train.py --epochs 100 --batch-size 64
@@ -9,9 +10,10 @@ pipenv run python ir_freq/evaluate.py --split test
 pipenv run python ir_freq/predict.py --input spectra.csv --top-k 5
 ```
 
-評価結果は `results/ir_freq_transformer/evaluation_<split>.json` に自動保存されます。
+Evaluation results are automatically saved to
+`results/ir_freq_transformer/evaluation_<split>.json`.
 
-推論CSVに必要なスペクトル列は `freq` と `IR` です。
+The inference CSV must contain the spectrum columns `freq` and `IR`.
 
-学習時の既定値はinitial learning rateが `1e-4`、Dropoutが `0.0` です。変更する場合は
-`--initial-learning-rate` と `--dropout` を指定します。
+The default initial learning rate is `1e-4`, and the default dropout rate is
+`0.0`. To change them, specify `--initial-learning-rate` and `--dropout`.

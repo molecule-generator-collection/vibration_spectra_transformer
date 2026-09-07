@@ -30,7 +30,7 @@ def main(BATCH_SIZE, MODEL_NUMBER, N, device):
     os.makedirs(f"{BASE_DIRECTORY}/{MODEL_DIRECTORY}/{SAVE_DIRECTORY_NAME}/scripts", exist_ok=True)
     os.makedirs(f"{BASE_DIRECTORY}/{RESULT_DIRECTOROY}/{SAVE_DIRECTORY_NAME}/", exist_ok=True)
     """
-    データセット
+    Dataset.
     """
     from torch.utils.data import DataLoader, TensorDataset
     src_test_freq = torch.load(os.path.join(DATA_DIRECTORY, "test/freqs.pt"), map_location="cpu")
@@ -62,7 +62,7 @@ def main(BATCH_SIZE, MODEL_NUMBER, N, device):
     print("time")
     print(end - start)
 
-    # 保存
+    # Save results
     with open(f"{BASE_DIRECTORY}/{MODEL_DIRECTORY}/{SAVE_DIRECTORY_NAME}/evaluation_result.txt_{BATCH_SIZE}_top{N}_update", "w") as f:
         f.write("topN_acc\n")
         f.write(str(topN_acc))

@@ -9,7 +9,7 @@ from constants import PROCESSED_DATA_DIRECTORY
 
 HEAVY_SIZE = int(os.environ["HEAVY_SIZE"])
 
-#ディレクトリが存在しない場合は作成
+# Create the directory if it does not exist
 import os
 os.makedirs(PROCESSED_DATA_DIRECTORY + f"/word_level_tokenized_{HEAVY_SIZE}", exist_ok=True)
 

@@ -11,8 +11,8 @@ from constants import PROCESSED_DATA_DIRECTORY
 os.makedirs(PROCESSED_DATA_DIRECTORY / f"word_level_tokenized_{HEAVY_SIZE}", exist_ok=True)
 
 """
-データを作るにあたってのメモ
-1. freqをmax sizeでpadding paddingは-1 (Maxは225)
+Data preparation note:
+1. Pad freq to the maximum size with -1 (maximum length: 225).
 """
 def pad_list(input_list):
     return input_list + [-1] * (MAX_LENGTH - len(input_list)) if len(input_list) < MAX_LENGTH else input_list

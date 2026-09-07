@@ -36,7 +36,7 @@ def main(BATCH_SIZE, MODEL_NUMBER, atom_size, device):
         "decoder_n_heads": 4,
         "decoder_dropout_rate": 0,
         "decoder_num_layers": 6,
-        "smiles_vocab_size": 3067, #tokenizer.vocab_size, #[EOS], [BOS], " ", 含む 3067,
+        "smiles_vocab_size": 3067,  # tokenizer.vocab_size; 3067 including [EOS], [BOS], and " "
         "embed_dimention": 128, #same as decoder
         "embed_dropout_rate": 0,
         "composition_max_length": 15 + 2,
