@@ -26,7 +26,7 @@ pipenv run python ir_raman_freq/train.py --device cuda:0
 
 The source pickle files are not included in this repository. For dataset access,
 provenance, and usage information, refer to the accompanying
-[Nature Computational Materials article](https://www.nature.com/articles/s41524-026-02246-z).
+[npj Computational Materials article](https://www.nature.com/articles/s41524-026-02246-z).
 Place `size1_all.pickle` through `size9_all.pickle` in `data_diretory/`, then
 create the training, validation, and test tensors in `data_diretory/processed/`.
 
