@@ -7,17 +7,27 @@ not use attention, RNNs, or CNNs.
 
 ## Model
 
-1. Set the padded portions of `freq`, `IR`, and `Raman` to zero, concatenate
-   them, and flatten the result.
-2. Use a fully connected encoder to transform the input into a fixed-length
-   latent vector.
-3. Use a fully connected decoder to transform the vector into features for each
+1. Arrange the input in the same form as the Transformer, with one
+   `[frequency, IR intensity, Raman intensity]` row per vibration mode. The
+   resulting tensor has shape `[batch, spectrum_length, 3]`.
+2. Apply the same shared fully connected projection to every vibration mode,
+   producing `[batch, spectrum_length, hidden_dimension]`. Padded rows are
+   forced to zero before and after this projection.
+3. Flatten the mode embeddings and use a fully connected encoder to transform
+   them into a fixed-length latent vector.
+4. Use a fully connected decoder to transform the vector into features for each
    SMILES position.
-4. Independently classify the token at each position with a shared Linear layer.
+5. Independently classify the token at each position with a shared Linear layer.
 
 Because the model is non-autoregressive, it predicts all SMILES positions
 simultaneously. As with the Transformer, the training loss is token-level cross
-entropy that ignores padding.
+entropy that ignores padding. The input projection preserves the Transformer
+input structure, but the encoder itself still uses only fully connected layers;
+it does not use attention or sequence recurrence.
+
+This change alters the encoder dimensions, so checkpoints created by the older
+flattened-input version are not compatible. Train a new checkpoint with the
+current implementation.
 
 ## Training
 

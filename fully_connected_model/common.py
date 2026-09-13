@@ -31,6 +31,8 @@ DEFAULT_RESULTS_DIRECTORY = ROOT / "results" / "fully_connected_baseline"
 
 def build_model_params(metadata: dict, args) -> dict:
     return {
+        "architecture_version": 2,
+        "input_layout": "per_vibration_mode",
         "spectrum_max_length": metadata["spectrum_max_length"],
         "smiles_max_length": metadata["smiles_max_length"],
         "smiles_vocab_size": metadata["smiles_vocab_size"],

@@ -16,7 +16,7 @@ def _hidden_block(input_dimension: int, output_dimension: int, dropout: float) -
 
 
 class FullyConnectedEncoder(nn.Module):
-    """Encode the three masked spectra into one fixed-size latent vector."""
+    """Embed each vibration mode, then encode all modes into one latent vector."""
 
     def __init__(self, params: dict) -> None:
         super().__init__()
@@ -28,7 +28,12 @@ class FullyConnectedEncoder(nn.Module):
         if num_layers < 1:
             raise ValueError("encoder_num_layers must be at least 1")
 
-        input_dimension = 3 * spectrum_length
+        # Keep the same input layout as the Transformer: each spectrum position
+        # is one row containing [frequency, IR intensity, Raman intensity].  The
+        # same fully connected projection is shared by every vibration mode.
+        self.mode_projection = _hidden_block(3, hidden_dimension, dropout)
+
+        input_dimension = spectrum_length * hidden_dimension
         if num_layers == 1:
             self.network = nn.Sequential(nn.Linear(input_dimension, latent_dimension))
         else:
@@ -38,6 +43,21 @@ class FullyConnectedEncoder(nn.Module):
             layers.append(nn.Linear(hidden_dimension, latent_dimension))
             self.network = nn.Sequential(*layers)
 
+    def embed_spectra(
+        self,
+        freq: torch.Tensor,
+        ir: torch.Tensor,
+        raman: torch.Tensor,
+        spectrum_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """Return mode embeddings shaped ``[batch, spectrum_length, hidden]``."""
+        valid = spectrum_mask.bool()
+        spectra = torch.stack((freq, ir, raman), dim=-1)
+        spectra = spectra.masked_fill(~valid.unsqueeze(-1), 0.0)
+        embedded = self.mode_projection(spectra)
+        # Linear/LayerNorm biases can make a padded row non-zero, so mask again.
+        return embedded.masked_fill(~valid.unsqueeze(-1), 0.0)
+
     def forward(
         self,
         freq: torch.Tensor,
@@ -46,10 +66,8 @@ class FullyConnectedEncoder(nn.Module):
         spectrum_mask: torch.Tensor,
     ) -> torch.Tensor:
         """Return ``[batch, latent_dimension]``; mask uses 1/True for valid values."""
-        valid = spectrum_mask.bool()
-        spectra = torch.stack((freq, ir, raman), dim=1)
-        spectra = spectra.masked_fill(~valid.unsqueeze(1), 0.0)
-        return self.network(spectra.flatten(start_dim=1))
+        embedded = self.embed_spectra(freq, ir, raman, spectrum_mask)
+        return self.network(embedded.flatten(start_dim=1))
 
     def encode(
         self,
@@ -101,6 +119,12 @@ class FullyConnectedSmilesPredictor(nn.Module):
 
     def __init__(self, params: dict) -> None:
         super().__init__()
+        architecture_version = params.get("architecture_version", 1)
+        if architecture_version != 2:
+            raise ValueError(
+                "This implementation requires architecture_version=2 "
+                "(per-vibration-mode input). Retrain checkpoints from the older model."
+            )
         self.model_params = dict(params)
         self.smiles_max_length = params["smiles_max_length"]
         self.encoder = FullyConnectedEncoder(params)
