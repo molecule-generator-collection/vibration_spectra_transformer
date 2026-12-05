@@ -1,8 +1,8 @@
 # Vibrational Spectra Transformer
 
-Transformer models that predict molecular SMILES from IR and Raman spectra, along
-with a fully connected baseline model for comparison. All paths are resolved
-relative to the repository root.
+Transformer models that predict molecular SMILES from IR and Raman spectra (https://doi.org/10.1021/acsomega.6c12027), 
+along with a fully connected baseline model for comparison. 
+All paths are resolved relative to the repository root.
 
 ## Setup
 
